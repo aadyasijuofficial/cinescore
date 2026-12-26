@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}CineScore · Movie reviews scored by AI{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="top"><div class="topin"><a class="logo" href="/">CINE<b>SCORE</b></a>
+<nav class="links" aria-label="Main"><a href="/" class="{{ 'on' if request.path == '/' and not request.args.get('q') }}">Home</a><a href="/#row-new">New Releases</a><a href="/#row-top">Top 10</a><a href="/#row-most">Most Reviewed</a><a href="/#row-classics">Classics</a></nav>
+<form action="/" method="get" role="search"><input type="search" name="q" value="{{ request.args.get('q','') }}" placeholder="Search movies" aria-label="Search movies"></form></div></header>
+<main>{% block body %}{% endblock %}</main>
+<footer class="foot"><div class="disc"><b>Powered by TMDB.</b> This product uses the TMDB API but is not endorsed or certified by TMDB.<br>
+Star ratings on CineScore are estimated from review text by a fine-tuned DistilBERT deep learning model. CineScore does not host or stream any movies.</div></footer></body></html>

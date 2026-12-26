@@ -1,0 +1,9 @@
+{% macro stars(n) %}<span class="stars" aria-label="{{ n or 0 }} out of 5 stars">{% for i in range(1,6) %}<span class="{{ '' if i <= (n or 0)|round else 'off' }}">★</span>{% endfor %}</span>{% endmacro %}
+{% macro img(m) %}{% if m.poster_url %}url('{{ m.poster_url }}'){% else %}linear-gradient(160deg,hsl({{ m.hue }},45%,34%),hsl({{ (m.hue+60)%360 }},50%,14%)){% endif %}{% endmacro %}
+{% macro bd(m) %}{% if m.backdrop_url %}url('{{ m.backdrop_url }}'){% else %}{{ img(m) }}{% endif %}{% endmacro %}
+{% macro poster(m) %}<div class="poster" style="background-image:{{ img(m) }}">{% if not m.poster_url %}<span>{{ m.title }}</span>{% endif %}</div>{% endmacro %}
+{% macro card(m, n=None) %}<a class="rc{{ ' rk' if n }}" href="/movie/{{ m.id }}" title="{{ m.title }}">{% if n %}<span class="n" aria-hidden="true">{{ n }}</span>{% endif %}
+<div class="cw"><div class="pw">{{ poster(m) }}{% if m.is_new %}<span class="tag">Recently added</span>{% endif %}{% if m.avg %}<span class="badge">★ {{ m.avg }}</span>{% endif %}</div>
+<div class="cap">{{ m.title }}</div></div></a>{% endmacro %}
+{% macro row(id, title, items, numbered=False) %}<section class="row" id="{{ id }}"><h2 class="rt">{{ title }}</h2>
+<div class="rwrap"><button class="ar l" aria-label="Scroll left">‹</button><div class="rail">{% for m in items %}{{ card(m, loop.index if numbered) }}{% endfor %}</div><button class="ar r" aria-label="Scroll right">›</button></div></section>{% endmacro %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import stars, poster, bd, card, row %}
+{% block body %}
+{% if q %}
+<div class="wrap"><h2 class="rt" style="margin-top:28px">Results for “{{ q }}”</h2>
+<div class="grid">{% for m in results %}{{ card(m) }}{% else %}<p class="empty">No movies match “{{ q }}”. <a href="/" style="color:#fff;text-decoration:underline">Show all movies</a></p>{% endfor %}</div></div>
+{% else %}
+<div class="wrap"><section class="hero" aria-label="Featured">
+{% for m in featured %}<div class="slide {{ 'on' if loop.first }} {{ '' if m.backdrop_url else 'nobd' }}" style="--img:{{ bd(m) }}"><div class="sp">{{ poster(m) }}</div><div class="sc">
+<div class="ht">{{ m.title }}</div>
+<div class="meta">Movie <i>•</i> {{ m.year }} <i>•</i> {% if m.avg %}{{ stars(m.avg) }} <b>{{ m.avg }}</b> ({{ m.count }}){% else %}Be the first to review{% endif %}</div>
+<p>{{ m.description }}</p>
+<div class="acts"><a class="btn w" href="/movie/{{ m.id }}">Read reviews</a><a class="btn g" href="/movie/{{ m.id }}#write">Write a review</a></div></div>
+{% if m.is_new %}<span class="chip">Recently added</span>{% endif %}</div>{% endfor %}
+<div class="dots" id="dots"></div></section></div>
+<div class="wrap rows">{% for id, title, items, numbered in rows %}{{ row(id, title, items, numbered) }}{% endfor %}</div>
+{% endif %}
+<script>
+const s=[...document.querySelectorAll('.slide')],dots=document.getElementById('dots');let i=0,timer;
+function go(n){if(!s.length)return;s[i].classList.remove('on');dots.children[i].classList.remove('on');i=(n+s.length)%s.length;s[i].classList.add('on');dots.children[i].classList.add('on')}
+function play(){clearInterval(timer);if(s.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)timer=setInterval(()=>go(i+1),7000)}
+s.forEach((_,k)=>{const d=document.createElement('button');d.className='dot'+(k?'':' on');d.setAttribute('aria-label','Slide '+(k+1));d.onclick=()=>{go(k);play()};dots.appendChild(d)});
+if(s.length){play();let x0=0;const h=document.querySelector('.hero');h.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});h.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50){go(i+(d<0?1:-1));play()}})}
+document.querySelectorAll('.rwrap').forEach(w=>{const r=w.querySelector('.rail');w.querySelector('.l').onclick=()=>r.scrollBy({left:-r.clientWidth*.8,behavior:'smooth'});w.querySelector('.r').onclick=()=>r.scrollBy({left:r.clientWidth*.8,behavior:'smooth'})});
+</script>{% endblock %}

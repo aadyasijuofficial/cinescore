@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% from "_macros.html" import stars, poster, bd %}
+{% block title %}{{ m.title }} · CineScore{% endblock %}
+{% block body %}
+<div class="wrap"><a class="back" href="/">← Back to movies</a>
+<section class="mhero {{ '' if m.backdrop_url else 'nobd' }}" style="--img:{{ bd(m) }}"><div class="mh-in">
+<div class="mp">{{ poster(m) }}</div>
+<div class="mi"><h1>{{ m.title }} <span class="yr">{{ m.year }}</span></h1><p class="desc">{{ m.description }}</p>
+<div class="score"><div class="num">{{ m.avg or '–' }}</div><div><div class="big" id="avgStars">{{ stars(m.avg) }}</div>
+<div class="sans sub" id="avgText">{% if m.avg %}{{ m.count }} review{{ 's' if m.count != 1 }} · average of AI-predicted ratings{% else %}No reviews yet{% endif %}</div></div></div>
+<div class="dist">{% for n in [5,4,3,2,1] %}<div class="drow"><span>{{ n }} ★</span><div class="track"><i style="width:{{ (dist.get(n,0) / m.count * 100)|round if m.count else 0 }}%"></i></div><span>{{ dist.get(n,0) }}</span></div>{% endfor %}</div>
+</div></div></section>
+<div class="content">
+<h2 class="sec">Reviews</h2>
+{% for r in reviews %}<article class="rev"><div class="av">{{ (r.author or 'G')[0]|upper }}</div><div class="rb">
+<div class="rh"><b>{{ r.author or 'Guest' }}</b>{{ stars(r.stars) }}<span class="pill {{ r.sentiment }}">{{ r.sentiment }}</span></div><p>{{ r.text }}</p></div></article>
+{% else %}<p class="empty">No reviews yet. Write the first one below.</p>{% endfor %}
+{% if page > 1 or has_more %}<div class="pager">{% if page > 1 %}<a href="?page={{ page-1 }}">‹ Newer</a>{% endif %}{% if has_more %}<a href="?page={{ page+1 }}">Older ›</a>{% endif %}</div>{% endif %}
+<h2 class="sec">Write a review</h2><div class="panel" id="write">
+<label for="text" class="sans">Share your thoughts — the star rating is predicted automatically by the AI model.</label>
+<textarea id="text" maxlength="3000" placeholder="What did you think of {{ m.title }}?"></textarea>
+<div class="sans predbox" id="pred" aria-live="polite"></div>
+<button class="go" id="send">Submit review</button><div class="msg sans" id="msg" aria-live="polite"></div></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+let d;try{d=await r.json()}catch(e){d={error:'Server error ('+r.status+'). Check the black terminal window for details.'}}return{ok:r.ok,d}}
+const st=n=>'★'.repeat(n)+'<span class="off">'+'★'.repeat(5-n)+'</span>';
+const NET='Could not reach the server. Make sure the app is still running in the terminal, then refresh.';
+let t;$('text').oninput=()=>{clearTimeout(t);const v=$('text').value.trim();if(!v){$('pred').innerHTML='';return}
+t=setTimeout(async()=>{try{const{ok,d}=await post('/api/predict',{text:v});
+$('pred').innerHTML=ok?`Predicted rating: <span class="stars">${st(d.stars)}</span> <b>${d.stars}/5</b> · <span class="${d.sentiment}">${d.sentiment}</span>`:`<span class="err">${d.error}</span>`}catch(e){$('pred').innerHTML=`<span class="err">${NET}</span>`}},700)};
+$('send').onclick=async()=>{const v=$('text').value.trim(),m=$('msg');m.className='msg sans';
+if(!v){m.textContent='Please write a review before submitting.';m.classList.add('err');return}
+$('send').disabled=true;m.textContent='Analyzing…';
+try{const{ok,d}=await post('/api/movies/{{ m.id }}/reviews',{text:v});
+if(!ok){m.textContent=d.error||'Something went wrong.';m.classList.add('err')}
+else{m.textContent=`Review submitted — predicted ${d.stars}/5 (${d.sentiment}).`;m.classList.add('ok');setTimeout(()=>location.reload(),900)}}
+catch(e){m.textContent=NET;m.classList.add('err')}
+$('send').disabled=false};
+</script>{% endblock %}
