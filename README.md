@@ -6,7 +6,7 @@ into an estimated 1-5 star rating. Movie ratings are the average of all stored r
 ## Setup
 1. Download `distilbert-final.zip` from this repository's Releases section and unzip it into this folder so `distilbert-final/config.json` exists.
 2. `pip install -r requirements.txt`
-3. `python app.py` then open http://127.0.0.1:5000
+3. `python app.py` then open http://127.0.0.1:8080
 
 Optional: for new movie listings, put your own free TMDB API key in `tmdb_key.txt`.
 
